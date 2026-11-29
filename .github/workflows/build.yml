@@ -1,18 +1,25 @@
 name: build
-on:
-  workflow_dispatch:
+on: [workflow_dispatch, push]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Ambil dependensi
         run: |
+          set -ex
           git clone --depth 1 https://github.com/LSPosed/LSPlt.git lsplt_src
-          curl -fsSL https://raw.githubusercontent.com/topjohnwu/zygisk-module-sample/master/module/jni/zygisk.hpp -o zygisk.hpp
+          git clone --depth 1 https://github.com/topjohnwu/zygisk-module-sample.git zs
+          find zs -name zygisk.hpp -exec cp {} . \; -quit
+          ls -l zygisk.hpp
+          ls lsplt_src/lsplt/src/main/jni lsplt_src/lsplt/src/main/jni/include
+
       - name: Build arm64
         run: |
-          NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}
+          set -ex
+          NDK=${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-$ANDROID_NDK_ROOT}}
+          echo "NDK=$NDK"
           cmake -B build -S . \
             -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
             -DANDROID_STL=c++_static \
@@ -21,6 +28,7 @@ jobs:
           cmake --build build -j
           mkdir -p module/zygisk
           cp build/libabtex.so module/zygisk/arm64-v8a.so
+
       - uses: actions/upload-artifact@v4
         with:
           name: abtex
