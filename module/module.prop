@@ -1,1 +1,6 @@
-
+id=ab_tex_perf
+name=AB Texture Perf
+version=v0.1
+versionCode=1
+author=you
+description=GLES texture tweaks for performance
